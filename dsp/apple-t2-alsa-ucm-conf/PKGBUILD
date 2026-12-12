@@ -1,0 +1,45 @@
+# Maintainer: Noa Himesaka <himesaka@noa.codes>
+# Maintainer: André Eikmeyer (deqrocks) <dev@deq.rocks>
+# Packager: Turann_ (turannul) <turanull000@gmail.com>
+
+pkgname=apple-t2-alsa-ucm-conf
+pkgver=0.5.r1.6ddacd9
+pkgrel=1
+pkgdesc="ALSA UCM configuration for the snd-apple-t2 driver"
+url="https://github.com/kaiT2en/KaiT2en-Fedora"
+arch=('any')
+license=('GPL-2.0-only')
+groups=('kait2en-audio')
+depends=('apple-t2-bridge-dkms')
+optdepends=('pipewire' 'pulseaudio')
+provides=('apple-t2-audio-config' 'apple-t2-audio-config-alt')
+conflicts=('apple-t2-audio-config' 'apple-t2-audio-config-alt' 't2bce_audio-alsa-ucm-conf')
+replaces=('apple-t2-audio-config' 'apple-t2-audio-config-alt' 't2bce_audio-alsa-ucm-conf')
+install="$pkgname.install"
+makedepends=('git')
+source=("git+https://github.com/kaiT2en/KaiT2en-Fedora.git")
+sha256sums=('SKIP')
+
+pkgver() {
+  local _revision _commit _p="$srcdir/KaiT2en-Fedora" _path="modules/apple-t2-alsa-ucm-conf"
+  _revision=$(git -C "$_p" rev-list --count HEAD -- "$_path")
+  _commit=$(git -C "$_p" log -1 --format="%h" -- "$_path")
+  printf '0.5.r%s.%s' "${_revision:?}" "${_commit:?}"
+}
+
+package() {
+  cd "$srcdir/KaiT2en-Fedora/modules/apple-t2-alsa-ucm-conf"
+  for profile in HiFi-x2 HiFi-x4 HiFi-x6; do
+    [[ -r "ucm2/AppleT2/$profile.conf" ]] || return 1
+  done
+  for driver in AppleT2x2 AppleT2x4 AppleT2x6; do
+    [[ -r "ucm2/conf.d/$driver/$driver.conf" ]] || return 1
+  done
+  for profile in HiFi-x2 HiFi-x4 HiFi-x6; do
+    install -Dm644 "ucm2/AppleT2/$profile.conf" "$pkgdir/usr/share/alsa/ucm2/AppleT2/$profile.conf"
+  done
+  for driver in AppleT2x2 AppleT2x4 AppleT2x6; do
+    install -Dm644 "ucm2/conf.d/$driver/$driver.conf" "$pkgdir/usr/share/alsa/ucm2/conf.d/$driver/$driver.conf"
+  done
+  install -Dm644 "$srcdir/KaiT2en-Fedora/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

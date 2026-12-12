@@ -1,0 +1,27 @@
+# Maintainer: André Eikmeyer (deqrocks) <dev@deq.rocks>
+# Packager: Turann_ (turannul) <turanull000@gmail.com>
+
+pkgname=kait2en-apps-meta
+pkgver=0.5.0
+pkgrel=3
+pkgdesc="KaiT2en applications metapackage."
+arch=('any')
+url="https://github.com/kaiT2en/KaiT2en-Fedora"
+groups=('kait2en')
+depends=('t2-ave' 't2-touchid' 'kait2en-audio-meta')
+optdepends=(
+    't2-airshare: Share files with Android phones over Quick Share and with Apple devices over AirDrop'
+    't2-cpu-control: CPU power limit and thermal telemetry controller'
+    't2-dfr-creator: Create Touch Bar icons from images, text and glyphs (Touch Bar required)'
+    't2-debug: Live Apple T2 (bridgeOS) debugger over the Instruments dtservicehub'
+    't2-dgpu-control: Discrete GPU power and boot-GPU selector for dual-GPU Macs'
+    't2-fan-control: Fan speed controller and monitor'
+    't2-force-click: Trackpad click and force-click pressure and action configurator'
+    't2-hybrid-gpu-control: Configure hybrid graphics on MacBookPro15,1/16,1/16,4 iMac 20,1/20,2'
+    't2-journal: Utility for Apple T2 bridgeOS logs'
+    't2-power-explorer: Device topology and runtime power state explorer'
+    't2-power-tune: PCIe ASPM and system power optimization utility (!! Use with Caution !!)'
+    't2-smc-control: Hardware monitor and Apple SMC sensor utility'
+    't2-touchbar: Touch Bar replacement with dark-first display, media and F-key rows'
+    't2-zone-power: SMC power zone monitor and controller for T2 Macs'
+)

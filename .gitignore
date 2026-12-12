@@ -1,0 +1,9 @@
+.build/
+*.pkg.tar.*
+src/
+pkg/
+KaiT2en-Fedora/
+bankstown-*.tar.gz
+/bankstown-git/bankstown
+/bankstown/bankstown
+linux-*.tar.xz
