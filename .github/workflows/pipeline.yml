@@ -47,6 +47,7 @@ on:
           - kait2en-wireless-runtime-pm
           - kait2en-wireless-runtime-pm-cachy
           - kait2en-wireless-runtime-pm-t2
+          - sunshine-t2
           - t2-airshare
           - t2-ave
           - t2bdrm-dkms

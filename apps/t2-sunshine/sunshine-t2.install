@@ -1,0 +1,34 @@
+# shellcheck shell=bash
+
+do_setcap() {
+  setcap cap_sys_admin,cap_sys_nice+p "$(readlink -f usr/bin/sunshine)"
+}
+
+do_udev_reload() {
+  udevadm control --reload-rules
+  udevadm trigger --property-match=DEVNAME=/dev/uinput
+  udevadm trigger --property-match=DEVNAME=/dev/uhid
+  udevadm trigger --subsystem-match=hidraw
+  udevadm trigger --subsystem-match=input
+  modprobe uinput || true
+  modprobe uhid || true
+}
+
+post_install() {
+  do_setcap
+  do_udev_reload
+  cat <<'EOF'
+==> sunshine-t2 installed. For the T2 AVE encoder, set in ~/.config/sunshine/sunshine.conf:
+      encoder = v4l2m2m
+      capture = portal
+      hevc_mode = 1
+      av1_mode = 1
+      system_tray = disabled
+    See https://kait2en.org/documentation.html#sunshine-with-v4l2-support
+EOF
+}
+
+post_upgrade() {
+  do_setcap
+  do_udev_reload
+}

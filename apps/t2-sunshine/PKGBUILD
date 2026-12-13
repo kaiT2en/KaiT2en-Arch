@@ -1,0 +1,66 @@
+# Maintainer: André Eikmeyer (deqrocks) <dev@deq.rocks>
+# Packager: Turann_ (turannul) <turanull000@gmail.com>
+
+pkgname=sunshine-t2
+pkgver=r3777.g0737eec
+pkgrel=1
+pkgdesc="Self-hosted game stream host for Moonlight, with T2 AVE (V4L2) encoder support"
+arch=('x86_64')
+url="https://github.com/deqrocks/Sunshine"
+license=('GPL-3.0-only')
+install=sunshine-t2.install
+depends=('avahi' 'boost-libs' 'curl' 'gcc-libs' 'gtk3' 'hicolor-icon-theme' 'libayatana-appindicator' 'libcap' 'libdrm' 'libevdev' 'libmfx' 'libpipewire' 'libpulse' 'mesa' 'libva' 'libx11' 'libxcb' 'libxcursor' 'libxfixes' 'libxi' 'libxinerama' 'libxrandr' 'libxtst' 'miniupnpc' 'numactl' 'openssl' 'opus' 'qt6-base' 'qt6-svg' 't2-ave' 'vulkan-icd-loader' 'which')
+makedepends=('appstream' 'appstream-glib' 'base-devel' 'boost' 'cmake' 'desktop-file-utils' 'git' 'ninja' 'nodejs' 'npm' 'python-jinja' 'shaderc' 'vulkan-headers')
+optdepends=(
+  'libva-mesa-driver: AMD GPU encoding support'
+  'xorg-server-xvfb: headless capture testing'
+)
+provides=('sunshine')
+conflicts=('sunshine' 'sunshine-git')
+source=("sunshine::git+https://github.com/deqrocks/Sunshine.git#branch=t2-sidecar")
+sha256sums=('SKIP')
+
+pkgver() {
+  cd "$srcdir/sunshine"
+  printf 'r%s.g%s' "$(git rev-list --count HEAD)" "$(git rev-parse --short=7 HEAD)"
+}
+
+prepare() {
+  cd "$srcdir/sunshine"
+  git submodule update --recursive --init --depth 1
+}
+
+build() {
+  export BRANCH="t2-sidecar"
+  export BUILD_VERSION="$pkgver"
+  export COMMIT="$(git -C "$srcdir/sunshine" rev-parse HEAD)"
+
+  export CFLAGS="${CFLAGS/-Werror=format-security/}"
+  export CXXFLAGS="${CXXFLAGS/-Werror=format-security/}"
+
+  cmake -S "$srcdir/sunshine" -B "$srcdir/build" -G Ninja -Wno-dev \
+    -D CMAKE_BUILD_TYPE=Release \
+    -D CMAKE_INSTALL_PREFIX=/usr \
+    -D BUILD_DOCS=OFF \
+    -D BUILD_TESTS=OFF \
+    -D BUILD_WERROR=OFF \
+    -D SUNSHINE_ENABLE_CUDA=OFF \
+    -D CUDA_FAIL_ON_MISSING=OFF \
+    -D BOOST_USE_STATIC=OFF \
+    -D SUNSHINE_EXECUTABLE_PATH=/usr/bin/sunshine \
+    -D SUNSHINE_ASSETS_DIR=share/sunshine \
+    -D SUNSHINE_PUBLISHER_NAME='LizardByte' \
+    -D SUNSHINE_PUBLISHER_WEBSITE='https://app.lizardbyte.dev' \
+    -D SUNSHINE_PUBLISHER_ISSUE_URL='https://github.com/deqrocks/Sunshine/issues'
+
+  appstream-util validate --nonet "$srcdir/build/dev.lizardbyte.app.Sunshine.metainfo.xml"
+  desktop-file-validate "$srcdir/build/dev.lizardbyte.app.Sunshine.desktop"
+  desktop-file-validate "$srcdir/build/dev.lizardbyte.app.Sunshine.terminal.desktop"
+
+  cmake --build "$srcdir/build"
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install "$srcdir/build"
+  install -Dm644 "$srcdir/sunshine/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}
