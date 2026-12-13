@@ -1,0 +1,51 @@
+# Maintainer: André Eikmeyer (deqrocks) <dev@deq.rocks>
+# Packager: Turann_ (turannul) <turanull000@gmail.com>
+
+pkgname=handbrake-t2
+pkgver=1.12.0.r13548.g50568b3
+pkgrel=1
+pkgdesc="Multithreaded video transcoder with T2 AVE hardware encoder support"
+arch=('x86_64')
+url="https://github.com/deqrocks/HandBrake"
+license=('GPL-2.0-only')
+_commondeps=(libxml2 libass libvorbis libgcc libstdc++ opus speex libtheora lame libjpeg-turbo x264 jansson libvpx libva numactl bzip2 xz zlib)
+_guideps=(gst-plugins-base gtk4 libgudev glib2 desktop-file-utils hicolor-icon-theme)
+depends=(${_commondeps[@]} ${_guideps[@]} t2-ave)
+makedepends=(base-devel git python nasm tar cmake meson ninja cargo-c ${_commondeps[@]} ${_guideps[@]})
+optdepends=(
+  'gst-plugins-good: video previews'
+  'gst-libav: video previews'
+  'libdvdcss: encrypted DVD decoding'
+)
+provides=('handbrake' 'handbrake-cli')
+conflicts=('handbrake' 'handbrake-cli' 'handbrake-git' 'handbrake-cli-git')
+options=('!lto')
+source=("HandBrake::git+https://github.com/deqrocks/HandBrake.git#branch=t2-ave")
+sha256sums=('SKIP')
+
+pkgver() {
+  cd "$srcdir/HandBrake"
+  printf '1.12.0.r%s.g%s' "$(git rev-list --count HEAD)" "$(git rev-parse --short=7 HEAD)"
+}
+
+build() {
+  export CFLAGS="${CFLAGS/D_FORTIFY_SOURCE=3/D_FORTIFY_SOURCE=2}"
+  export CXXFLAGS="${CXXFLAGS/D_FORTIFY_SOURCE=3/D_FORTIFY_SOURCE=2}"
+
+  cd "$srcdir/HandBrake"
+
+  ./configure \
+    --prefix=/usr \
+    --harden \
+    --enable-x265 \
+    --enable-numa \
+    --enable-libdovi \
+    --launch \
+    --launch-jobs="$(nproc)"
+}
+
+package() {
+  cd "$srcdir/HandBrake/build"
+  make DESTDIR="$pkgdir" install
+  install -Dm644 "$srcdir/HandBrake/COPYING" "$pkgdir/usr/share/licenses/$pkgname/COPYING"
+}
