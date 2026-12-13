@@ -167,6 +167,10 @@ usr/share/plymouth/themes/kait2en/keymap-render.png
 usr/share/plymouth/themes/kait2en/lock.png
 usr/share/plymouth/themes/kait2en/watermark.png
 
+# kait2en-rtc-sync
+usr/lib/systemd/system/kait2en-rtc-sync.service
+usr/share/licenses/kait2en-rtc-sync/LICENSE
+
 # kait2en-thunderbolt-runtime-pm
 usr/lib/modules/7.3.8-arch1-1/updates/thunderbolt.ko.zst
 usr/share/libalpm/hooks/70-kait2en-thunderbolt-runtime-pm.hook
