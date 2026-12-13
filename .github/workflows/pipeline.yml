@@ -39,6 +39,7 @@ on:
           - kait2en-i915-runtime-pm-t2
           - kait2en-modules-meta
           - kait2en-plymouth-theme
+          - kait2en-rtc-sync
           - kait2en-thunderbolt-runtime-pm
           - kait2en-thunderbolt-runtime-pm-cachy
           - kait2en-thunderbolt-runtime-pm-t2

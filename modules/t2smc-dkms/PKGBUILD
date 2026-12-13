@@ -3,7 +3,7 @@
 
 pkgname=t2smc-dkms
 pkgver=0.1.r31.6915384
-pkgrel=1
+pkgrel=2
 pkgdesc="KaiT2en SMC module"
 arch=('x86_64')
 url="https://github.com/kaiT2en/KaiT2en-Fedora"
@@ -14,6 +14,7 @@ optdepends=(
     'linux-cachyos-headers: build modules against the Cachy kernel'
     'linux-headers: build modules against the Arch kernel'
     'linux-t2-headers: build modules against the T2 kernel'
+    'kait2en-rtc-sync: Enables T2 RTC sync via systemd-timesyncd'
 )
 makedepends=('git')
 provides=('t2smc')

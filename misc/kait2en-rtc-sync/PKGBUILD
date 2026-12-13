@@ -1,0 +1,20 @@
+# Maintainer: André Eikmeyer (deqrocks) <dev@deq.rocks>
+# Packager: Turann_ (turannul) <turanull000@gmail.com>
+
+pkgname=kait2en-rtc-sync
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Sync the T2 SMC RTC to system time once time synchronization has completed"
+arch=('any')
+license=('GPL-3.0-or-later')
+depends=('t2smc') # module exposes RTC
+conflicts=('chrony')
+groups=('kait2en')
+install="$pkgname.install"
+source=("$pkgname.service")
+sha256sums=('cc93b6880bef36978b569c40aa9ec099847408a5533e1d9a3b3bb567df31d38a')
+
+package() {
+    install -Dm0644 "$srcdir/$pkgname.service" "$pkgdir/usr/lib/systemd/system/$pkgname.service"
+    install -Dm0644 "$startdir/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

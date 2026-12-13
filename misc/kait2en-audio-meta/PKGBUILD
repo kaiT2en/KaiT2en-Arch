@@ -2,10 +2,10 @@
 # Packager: Turann_ (turannul) <turanull000@gmail.com>
 
 pkgname=kait2en-audio-meta
-pkgver=0.5.0
+pkgver=0.5.1
 pkgrel=1
 pkgdesc="KaiT2en audio metapackage."
 arch=('any')
 url="https://github.com/kaiT2en/KaiT2en-Fedora"
 groups=('kait2en' 'kait2en-audio')
-depends=('apple-t2-alsa-ucm-conf' 't2-dsp')
+depends=('apple-t2-alsa-ucm-conf' 't2-dsp' 'kait2en-rtc-sync')

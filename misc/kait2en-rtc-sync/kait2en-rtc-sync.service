@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+[Unit]
+Description=Kait2en write system time to the T2 SMC RTC
+
+Requires=systemd-time-wait-sync.service
+After=systemd-time-wait-sync.service
+
+[Service]
+Type=exec
+RemainAfterExit=yes
+ExecStart=/usr/bin/hwclock --systohc --utc
+
+[Install]
+WantedBy=multi-user.target

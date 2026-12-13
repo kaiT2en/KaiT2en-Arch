@@ -1,0 +1,20 @@
+_setup() {
+    systemctl daemon-reload
+    systemctl enable systemd-timesyncd.service kait2en-rtc-sync.service
+}
+
+post_install() {
+    _setup
+}
+
+post_upgrade() {
+    _setup
+}
+
+pre_remove() {
+    systemctl disable --now kait2en-rtc-sync.service
+}
+
+post_remove() {
+    systemctl daemon-reload
+}
