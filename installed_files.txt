@@ -592,6 +592,14 @@ usr/lib/t2-services/t2-ncm-sleep
 usr/lib/udev/rules.d/90-t2-services-ncm.rules
 usr/share/licenses/t2-services/LICENSE
 
+# t2-sidecar
+usr/bin/t2-sidecar
+usr/lib/systemd/user/t2-sidecar-sunshine.service
+usr/lib/systemd/user/t2-sidecar.service
+usr/lib/t2-sidecar/t2-sidecar-display
+usr/share/doc/t2-sidecar/README.md
+usr/share/licenses/t2-sidecar/LICENSE
+
 # t2-smc-control
 usr/bin/t2-smc-control
 usr/lib/systemd/system/t2-smc-gaugingd.service
