@@ -69,6 +69,7 @@ on:
           - t2sbs-dkms
           - t2sep-dkms
           - t2-services
+          - t2-sidecar
           - t2-smc-control
           - t2smc-dkms
           - t2smp-dkms

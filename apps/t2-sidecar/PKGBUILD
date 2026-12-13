@@ -1,0 +1,43 @@
+# Maintainer: André Eikmeyer (deqrocks) <dev@deq.rocks>
+# Packager: Turann_ (turannul) <turanull000@gmail.com>
+
+pkgname=t2-sidecar
+pkgver=0.r3.g6915384
+pkgrel=1
+pkgdesc="Sidecar-style virtual display for T2 Macs driven by Sunshine (GNOME Mutter ScreenCast)"
+arch=('any')
+url="https://kait2en.org/documentation.html#streaming-using-sidecar"
+license=('GPL-3.0-or-later')
+depends=(
+  'python-gobject'
+  'mutter'
+  'sunshine-t2'
+)
+makedepends=('git')
+source=("KaiT2en-Fedora::git+https://github.com/kaiT2en/KaiT2en-Fedora.git")
+sha256sums=('SKIP')
+
+pkgver() {
+  cd "$srcdir/KaiT2en-Fedora"
+  printf '0.r%s.g%s' "$(git rev-list --count HEAD -- apps/t2-sidecar)" "$(git log -1 --format=%h -- apps/t2-sidecar)"
+}
+
+prepare() {
+  cd "$srcdir/KaiT2en-Fedora/apps/t2-sidecar"
+  sed -i 's|/usr/local/bin/sunshine|/usr/bin/sunshine|g' t2-sidecar-sunshine.service
+  sed -i 's|/usr/local/libexec/t2-sidecar-display|/usr/lib/t2-sidecar/t2-sidecar-display|' t2-sidecar.service
+  sed -i -e 's|/usr/local/bin/t2-sidecar|/usr/bin/t2-sidecar|g' \
+         -e 's|/usr/local/bin/sunshine|/usr/bin/sunshine|g' \
+         -e 's|/usr/local/libexec/t2-sidecar-display|/usr/lib/t2-sidecar/t2-sidecar-display|g' \
+         -e 's|/usr/local/lib/systemd/user/|/usr/lib/systemd/user/|g' README.md
+}
+
+package() {
+  cd "$srcdir/KaiT2en-Fedora/apps/t2-sidecar"
+  install -Dm755 t2-sidecar "$pkgdir/usr/bin/t2-sidecar"
+  install -Dm755 t2-sidecar-display "$pkgdir/usr/lib/t2-sidecar/t2-sidecar-display"
+  install -Dm644 t2-sidecar.service "$pkgdir/usr/lib/systemd/user/t2-sidecar.service"
+  install -Dm644 t2-sidecar-sunshine.service "$pkgdir/usr/lib/systemd/user/t2-sidecar-sunshine.service"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/$pkgname/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}
