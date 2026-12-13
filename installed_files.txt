@@ -73,6 +73,32 @@ usr/lib/lv2/bankstown.lv2/bankstown.so
 usr/lib/lv2/bankstown.lv2/bankstown.ttl
 usr/lib/lv2/bankstown.lv2/manifest.ttl
 
+# handbrake-t2
+usr/bin/HandBrakeCLI
+usr/bin/ghb
+usr/share/applications/fr.handbrake.ghb.desktop
+usr/share/icons/hicolor/scalable/apps/fr.handbrake.ghb.svg
+usr/share/licenses/handbrake-t2/COPYING
+usr/share/locale/bg/LC_MESSAGES/ghb.mo
+usr/share/locale/ca/LC_MESSAGES/ghb.mo
+usr/share/locale/co/LC_MESSAGES/ghb.mo
+usr/share/locale/de/LC_MESSAGES/ghb.mo
+usr/share/locale/es/LC_MESSAGES/ghb.mo
+usr/share/locale/eu/LC_MESSAGES/ghb.mo
+usr/share/locale/fi/LC_MESSAGES/ghb.mo
+usr/share/locale/fr/LC_MESSAGES/ghb.mo
+usr/share/locale/gl_ES/LC_MESSAGES/ghb.mo
+usr/share/locale/it/LC_MESSAGES/ghb.mo
+usr/share/locale/ja/LC_MESSAGES/ghb.mo
+usr/share/locale/ko/LC_MESSAGES/ghb.mo
+usr/share/locale/nl/LC_MESSAGES/ghb.mo
+usr/share/locale/pt_BR/LC_MESSAGES/ghb.mo
+usr/share/locale/ru/LC_MESSAGES/ghb.mo
+usr/share/locale/sl_SI/LC_MESSAGES/ghb.mo
+usr/share/locale/sv/LC_MESSAGES/ghb.mo
+usr/share/locale/zh_CN/LC_MESSAGES/ghb.mo
+usr/share/metainfo/fr.handbrake.ghb.metainfo.xml
+
 # hid_t2magicmouse-dkms
 usr/lib/modprobe.d/00-kait2en-hid-t2magicmouse.conf
 usr/share/licenses/hid_t2magicmouse-dkms/LICENSE
