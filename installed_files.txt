@@ -198,7 +198,7 @@ usr/lib/systemd/system/kait2en-rtc-sync.service
 usr/share/licenses/kait2en-rtc-sync/LICENSE
 
 # kait2en-thunderbolt-runtime-pm
-usr/lib/modules/7.3.9-arch1-1/updates/thunderbolt.ko.zst
+usr/lib/modules/7.3.10-arch1-1/updates/thunderbolt.ko.zst
 usr/share/libalpm/hooks/70-kait2en-thunderbolt-runtime-pm.hook
 usr/share/libalpm/scripts/kait2en-thunderbolt-runtime-pm
 usr/share/licenses/kait2en-thunderbolt-runtime-pm/LICENSE
