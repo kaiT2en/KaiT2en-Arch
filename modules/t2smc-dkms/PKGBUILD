@@ -3,7 +3,7 @@
 
 pkgname=t2smc-dkms
 pkgver=0.1.r31.6915384
-pkgrel=2
+pkgrel=4
 pkgdesc="KaiT2en SMC module"
 arch=('x86_64')
 url="https://github.com/kaiT2en/KaiT2en-Fedora"
