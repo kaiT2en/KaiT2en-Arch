@@ -2,13 +2,13 @@
 
 pkgname=brcm-firmware-script
 pkgver=0.0.4
-pkgrel=2
+pkgrel=3
 pkgdesc="Gather and install Apple Broadcom Wi-Fi and Bluetooth firmware"
 arch=('any')
 source=('brcmfw' 'lib.sh' 'linux.sh')
 sha256sums=(
     '50a97d32413846cc1abb1636beac90e12b55793922c5d7ef9f7624a8104026d4'
-    'ba02ff24be7f59e7dd9b69d0b4deab6155a6baa175eb123c46d0b85e334d8f21'
+    'b97c271ad6422e9be83339ce731880c49dd1ed372e36d02cb36d9ebe7b38544a'
     'e800387e9deef2b8049416efc6a1f41fdf699e7f7f73a2e980902737f008939b'
 )
 

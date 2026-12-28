@@ -800,11 +800,13 @@ _install_wl_fw() {
 	sudo install -m 0644 "${WL_TXCAP}" "${DEST_DIR}/${target_txcap}"
 	sudo install -m 0644 "${WL_NVRAM}" "${DEST_DIR}/${target_nvram}"
 
-	_info "Reloading brcmfmac_wcc driver..."
-	if lsmod | grep -q '^brcmfmac_wcc '; then
+	_info "Reloading brcmfmac..."
+	if lsmod | grep -q '^brcmfmac '; then
 		sudo modprobe -rv brcmfmac_wcc
-		sleep 3
+	    sudo modprobe -rv brcmfmac
+		sleep 5
 	fi
+	sudo modprobe -v brcmfmac
 	sudo modprobe -v brcmfmac_wcc
 
 	if command -v systemctl &>/dev/null; then
@@ -865,7 +867,7 @@ _install_bt_fw() {
 		ptbs+=("${ptb_files[0]}")
 	done
 
-	(( ${#bases[@]} > 0 )) || _error "No usable BCM4377 production firmware and PTB pair found in ${SOURCE_DIR}."
+	(( ${#bases[@]} > 0 )) || _error "No usable BCM4377 firmware found in ${SOURCE_DIR}."
 
 	local requested_line
 	requested_line="$(
@@ -936,7 +938,7 @@ _install_bt_fw() {
 	_info "Reloading hci_bcm4377 driver..."
 	if lsmod | grep -q '^hci_bcm4377 '; then
 		sudo modprobe -rv hci_bcm4377
-		sleep 3
+		sleep 5
 	fi
 	sudo modprobe -v hci_bcm4377
 	_success "Bluetooth firmware installed."
