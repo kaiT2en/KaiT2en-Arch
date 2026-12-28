@@ -25,6 +25,7 @@ on:
           - apple-t2-bridge-dkms
           - bankstown
           - bankstown-git
+          - brcm-firmware-script
           - handbrake-t2
           - hid_t2magicmouse-dkms
           - kait2en-acpi-fixes
