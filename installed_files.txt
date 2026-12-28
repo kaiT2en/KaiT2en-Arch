@@ -73,6 +73,11 @@ usr/lib/lv2/bankstown.lv2/bankstown.so
 usr/lib/lv2/bankstown.lv2/bankstown.ttl
 usr/lib/lv2/bankstown.lv2/manifest.ttl
 
+# brcm-firmware-script
+usr/bin/brcmfw
+usr/lib/brcm-firmware-script/lib.sh
+usr/lib/brcm-firmware-script/linux.sh
+
 # handbrake-t2
 usr/bin/HandBrakeCLI
 usr/bin/ghb
