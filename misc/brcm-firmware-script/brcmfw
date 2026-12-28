@@ -19,7 +19,7 @@ readonly SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" &>/dev/null && 
 if [[ -f "$SCRIPT_DIR/lib.sh" ]]; then
 	readonly LIB_DIR="$SCRIPT_DIR"
 else
-	readonly LIB_DIR="/usr/lib/brcmfw"
+	readonly LIB_DIR="/usr/lib/brcm-firmware-script"
 fi
 source "$LIB_DIR/lib.sh"
 

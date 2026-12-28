@@ -1,4 +1,9 @@
-readonly VERSION='0.0.3'
+readonly VERSION='0.0.4'
+
+_has_fw_files() {
+	local dir="$1"
+	[[ -d "$dir" ]] && find "$dir" -maxdepth 1 \( -name '*.trx' -o -name '*.bin' \) 2>/dev/null | grep -q .
+}
 
 _find_fw_dir() {
 	local cand
@@ -8,13 +13,9 @@ _find_fw_dir() {
 		"/boot/firmware" \
 		"/boot/efi/firmware" \
 		"/efi/firmware"; do
-		if [[ -d "$cand" ]]; then
-			local has_fw
-			has_fw=$(find "$cand" -maxdepth 1 \( -name '*.trx' -o -name '*.bin' \) 2>/dev/null | head -n 1)
-			if [[ -n "$has_fw" ]]; then
-				printf '%s\n' "$cand"
-				return 0
-			fi
+		if _has_fw_files "$cand"; then
+			printf '%s\n' "$cand"
+			return 0
 		fi
 	done
 	printf '%s\n' "${SCRIPT_DIR}/firmware"
@@ -23,6 +24,7 @@ _find_fw_dir() {
 SOURCE_DIR="$(_find_fw_dir)"
 readonly DEST_DIR="/lib/firmware/brcm"
 DRY_RUN="${DRY_RUN:-false}"
+_LINUX_TMP_MOUNT=""
 
 _info() {
 	echo "[*] $*"
@@ -53,7 +55,7 @@ POSITIONAL_ARGS=()
 
 _usage() {
 	cat <<EOF
-Usage: ${0##*/} [options] [output_dir]
+Usage: ${0##*/} [options] [path_or_efi_dev]
 
 Options:
   -n, --dry-run   Preview actions without copying files, mounting EFI, or reloading drivers
@@ -106,7 +108,6 @@ _confirm() {
 		[[ "$ans" == [yY] || "$ans" == [yY][eE][sS] ]]
 	fi
 }
-
 
 _pick_one() {
 	local label="$1"
@@ -163,7 +164,6 @@ _format_size() {
 _copy_file_contents() {
 	local src="$1"
 	local dst="$2"
-	# Apple firmware can carry BSD flags; copy raw bytes without macOS metadata.
 	/bin/cat "$src" > "$dst"
 	chmod 0644 "$dst"
 }
@@ -171,11 +171,80 @@ _copy_file_contents() {
 EFI_KIND=""
 EFI_DEV=""
 
+_select_efi_candidate() {
+	local kind="$1"
+	shift
+	local -a candidates=("$@")
+
+	if (( ${#candidates[@]} == 1 )); then
+		EFI_KIND="$kind"
+		EFI_DEV="${candidates[0]}"
+		return 0
+	fi
+
+	local i bytes size_label sel parent_disk media_name
+	if [[ "$DRY_RUN" == true ]]; then
+		_info "[dry-run] Multiple ${kind} EFI partitions found:"
+	else
+		echo "Multiple ${kind} EFI partitions found:"
+	fi
+	for i in "${!candidates[@]}"; do
+		parent_disk="${candidates[i]%s[0-9]*}"
+		media_name=$(_plist_value "/dev/${parent_disk}" MediaName || :)
+		bytes=$(_plist_value "/dev/${candidates[i]}" Size || :)
+		size_label=""
+		if size_label=$(_format_size "$bytes"); then
+			size_label=" (${size_label})"
+		fi
+		printf '  %d) /dev/%s%s%s\n' \
+			"$(( i + 1 ))" \
+			"${candidates[i]}" \
+			"${media_name:+ — ${media_name}}" \
+			"${size_label}"
+	done
+
+	if [[ "$DRY_RUN" == true ]]; then
+		EFI_KIND="$kind"
+		EFI_DEV="${candidates[0]}"
+		return 0
+	fi
+
+	read -r -p "Selection [1]: " sel
+	sel="${sel:-1}"
+	if [[ ! "$sel" =~ ^[0-9]+$ ]] || (( sel < 1 || sel > ${#candidates[@]} )); then
+		_error "Invalid selection: ${sel}"
+	fi
+	EFI_KIND="$kind"
+	EFI_DEV="${candidates[$(( sel - 1 ))]}"
+	echo ""
+	return 0
+}
+
 _find_efi_dev() {
 	EFI_KIND=""
 	EFI_DEV=""
 	local partition content fs_type
+	local -a int_parts=() int_efi=()
 	local -a ext_parts=() ext_efi=() ext_fat=()
+
+	while IFS= read -r partition; do
+		[[ -n "$partition" ]] && int_parts+=("$partition")
+	done < <(diskutil list internal physical 2>/dev/null | awk '$NF ~ /^disk[0-9]+s[0-9]+$/ {print $NF}')
+
+	for partition in ${int_parts[@]+"${int_parts[@]}"}; do
+		content=$(_plist_value "/dev/${partition}" Content || :)
+		case "$content" in
+			EFI | C12A7328-F81F-11D2-BA4B-00A0C93EC93B)
+				int_efi+=("$partition")
+				;;
+		esac
+	done
+
+	if (( ${#int_efi[@]} > 0 )); then
+		_select_efi_candidate "internal" "${int_efi[@]}"
+		return 0
+	fi
+
 	while IFS= read -r partition; do
 		[[ -n "$partition" ]] && ext_parts+=("$partition")
 	done < <(diskutil list external physical 2>/dev/null | awk '$NF ~ /^disk[0-9]+s[0-9]+$/ {print $NF}')
@@ -189,73 +258,126 @@ _find_efi_dev() {
 		esac
 	done
 
-	local -a candidates=()
 	if (( ${#ext_efi[@]} > 0 )); then
-		candidates=("${ext_efi[@]}")
-	else
-		for partition in ${ext_parts[@]+"${ext_parts[@]}"}; do
-			fs_type=$(_plist_value "/dev/${partition}" FilesystemType || :)
-			if [[ "$fs_type" == "msdos" ]]; then
-				ext_fat+=("$partition")
-			fi
-		done
-		if (( ${#ext_fat[@]} > 0 )); then
-			candidates=("${ext_fat[@]}")
-		fi
-	fi
-
-	if (( ${#candidates[@]} == 1 )); then
-		EFI_KIND="external"
-		EFI_DEV="${candidates[0]}"
-		return 0
-	elif (( ${#candidates[@]} > 1 )); then
-		local i bytes size_label sel
-		if [[ "$DRY_RUN" == true ]]; then
-			_info "[dry-run] Multiple external EFI partitions found:"
-		else
-			echo "Multiple external EFI partitions found:"
-		fi
-		for i in "${!candidates[@]}"; do
-			local parent_disk media_name
-			parent_disk="${candidates[i]%s[0-9]*}"
-			media_name=$(_plist_value "/dev/${parent_disk}" MediaName || :)
-			bytes=$(_plist_value "/dev/${candidates[i]}" Size || :)
-			size_label=""
-			if size_label=$(_format_size "$bytes"); then
-				size_label=" (${size_label})"
-			fi
-			printf '  %d) /dev/%s%s%s\n' \
-				"$(( i + 1 ))" \
-				"${candidates[i]}" \
-				"${media_name:+ — ${media_name}}" \
-				"${size_label}"
-		done
-		if [[ "$DRY_RUN" == true ]]; then
-			EFI_KIND="external"
-			EFI_DEV="${candidates[0]}"
-			return 0
-		fi
-		read -r -p "Selection [1]: " sel
-		sel="${sel:-1}"
-		if [[ ! "$sel" =~ ^[0-9]+$ ]] || (( sel < 1 || sel > ${#candidates[@]} )); then
-			_error "Invalid selection: ${sel}"
-		fi
-		EFI_KIND="external"
-		EFI_DEV="${candidates[$(( sel - 1 ))]}"
-		echo ""
+		_select_efi_candidate "external" "${ext_efi[@]}"
 		return 0
 	fi
 
-	while IFS= read -r partition; do
-		content=$(_plist_value "/dev/${partition}" Content || :)
-		case "$content" in
-			EFI | C12A7328-F81F-11D2-BA4B-00A0C93EC93B)
-				EFI_KIND="internal"
-				EFI_DEV="$partition"
+	for partition in ${ext_parts[@]+"${ext_parts[@]}"}; do
+		fs_type=$(_plist_value "/dev/${partition}" FilesystemType || :)
+		if [[ "$fs_type" == "msdos" ]]; then
+			ext_fat+=("$partition")
+		fi
+	done
+
+	if (( ${#ext_fat[@]} > 0 )); then
+		_select_efi_candidate "external" "${ext_fat[@]}"
+		return 0
+	fi
+
+	return 1
+}
+
+_cleanup_linux() {
+	if [[ -n "${_LINUX_TMP_MOUNT:-}" && -d "$_LINUX_TMP_MOUNT" ]]; then
+		sudo umount "$_LINUX_TMP_MOUNT" 2>/dev/null || :
+		rmdir "$_LINUX_TMP_MOUNT" 2>/dev/null || :
+		_LINUX_TMP_MOUNT=""
+	fi
+}
+
+_resolve_linux_source() {
+	local input="$1"
+	if [[ "$input" == /dev/* ]]; then
+		[[ -b "$input" ]] || _error "Block device not found: $input"
+		local mnt
+		mnt=$(lsblk -rno MOUNTPOINT "$input" 2>/dev/null | head -n 1) || :
+		if [[ -n "$mnt" && -d "$mnt" ]]; then
+			if _has_fw_files "${mnt}/firmware"; then
+				SOURCE_DIR="${mnt}/firmware"
 				return 0
-				;;
-		esac
-	done < <(diskutil list internal physical 2>/dev/null | awk '$NF ~ /^disk[0-9]+s[0-9]+$/ {print $NF}')
+			elif _has_fw_files "$mnt"; then
+				SOURCE_DIR="$mnt"
+				return 0
+			fi
+			return 1
+		fi
+		if [[ "$DRY_RUN" == true ]]; then
+			_info "[dry-run] Would mount ${input} read-only to check for firmware."
+			return 1
+		fi
+		local tmp_mnt
+		tmp_mnt=$(mktemp -d "${TMPDIR:-/tmp}/brcm_efi.XXXXXX")
+		if sudo mount -o ro "$input" "$tmp_mnt" 2>/dev/null; then
+			if _has_fw_files "${tmp_mnt}/firmware"; then
+				_LINUX_TMP_MOUNT="$tmp_mnt"
+				SOURCE_DIR="${tmp_mnt}/firmware"
+				return 0
+			elif _has_fw_files "$tmp_mnt"; then
+				_LINUX_TMP_MOUNT="$tmp_mnt"
+				SOURCE_DIR="$tmp_mnt"
+				return 0
+			fi
+			sudo umount "$tmp_mnt" 2>/dev/null || :
+		fi
+		rmdir "$tmp_mnt" 2>/dev/null || :
+		return 1
+	fi
+
+	if _has_fw_files "$input"; then
+		SOURCE_DIR="$input"
+		return 0
+	fi
+	if _has_fw_files "${input}/firmware"; then
+		SOURCE_DIR="${input}/firmware"
+		return 0
+	fi
+	return 1
+}
+
+_find_efi_fw_linux() {
+	if _has_fw_files "$SOURCE_DIR"; then
+		return 0
+	fi
+
+	command -v lsblk &>/dev/null || return 1
+
+	local esp_guid="c12a7328-f81f-11d2-ba4b-00a0c93ec93b"
+	local dev parttype mnt
+	local -a unmounted_efis=()
+
+	while IFS= read -r line; do
+		read -r dev parttype mnt <<< "$line"
+		[[ "${parttype,,}" == "$esp_guid" ]] || continue
+		if [[ -n "${mnt:-}" && -d "$mnt" ]]; then
+			if _has_fw_files "${mnt}/firmware"; then
+				SOURCE_DIR="${mnt}/firmware"
+				return 0
+			fi
+		else
+			unmounted_efis+=("$dev")
+		fi
+	done < <(lsblk -rno PATH,PARTTYPE,MOUNTPOINT 2>/dev/null)
+
+	local tmp_mnt
+	for dev in ${unmounted_efis[@]+"${unmounted_efis[@]}"}; do
+		if [[ "$DRY_RUN" == true ]]; then
+			_info "[dry-run] Would mount EFI partition ${dev} read-only to check for firmware."
+			continue
+		fi
+		tmp_mnt=$(mktemp -d "${TMPDIR:-/tmp}/brcm_efi.XXXXXX")
+		if sudo mount -o ro "$dev" "$tmp_mnt" 2>/dev/null; then
+			if _has_fw_files "${tmp_mnt}/firmware"; then
+				_LINUX_TMP_MOUNT="$tmp_mnt"
+				SOURCE_DIR="${tmp_mnt}/firmware"
+				_info "Found firmware on EFI partition ${dev} (mounted read-only)."
+				return 0
+			fi
+			sudo umount "$tmp_mnt" 2>/dev/null || :
+		fi
+		rmdir "$tmp_mnt" 2>/dev/null || :
+	done
+
 	return 1
 }
 
@@ -336,7 +458,7 @@ _build_manifest() {
 
 _get_fw() {
 	local bt_base="/usr/share/firmware/bluetooth"
-	local wifi_files bt_chipset bt_files=""
+	local wifi_files bt_chipset bt_files="" stage_dir
 	_STAGE_DIR=""
 	_TMP_MOUNT=""
 	_MOUNTED_BY_US=false
@@ -438,7 +560,9 @@ _get_fw() {
 		_error "No firmware files could be gathered from macOS."
 	fi
 
-	_validate_wl_files "$stage_dir"
+	if [[ -n "$wifi_files" ]]; then
+		_validate_wl_files "$stage_dir"
+	fi
 
 	_build_manifest "$stage_dir"/* > "${stage_dir}/manifest.json"
 	echo ""
@@ -610,6 +734,14 @@ _install_wl_fw() {
 	)" || :
 
 	if [[ -z "${requested_bin}" ]]; then
+		requested_bin="$(
+			printf '%s\n' "$klog" |
+			sed -n 's|.*Direct firmware load for \(brcm/brcmfmac[^ ]*\.bin\) failed with error -2.*|\1|p' |
+			head -n 1
+		)" || :
+	fi
+
+	if [[ -z "${requested_bin}" ]]; then
 		prefix="$(
 			printf '%s\n' "$klog" |
 			sed -n 's|.*brcmf_fw_alloc_request: using \(brcm/brcmfmac[^ ]*-pcie\) for chip .*|\1|p' |
@@ -618,14 +750,6 @@ _install_wl_fw() {
 		if [[ -n "${prefix}" ]]; then
 			requested_bin="${prefix}.apple,${WL_BOARD_BASE}-${WL_NVRAM_MODULE}-${WL_NVRAM_VENDOR}-${WL_NVRAM_VERSION}.bin"
 		fi
-	fi
-
-	if [[ -z "${requested_bin}" ]]; then
-		requested_bin="$(
-			printf '%s\n' "$klog" |
-			sed -n 's|.*Direct firmware load for \(brcm/brcmfmac[^ ]*\.bin\) failed with error -2.*|\1|p' |
-			head -n 1
-		)" || :
 	fi
 
 	if [[ -z "${requested_bin}" ]]; then
