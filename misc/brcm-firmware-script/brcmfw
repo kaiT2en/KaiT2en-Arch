@@ -1,0 +1,38 @@
+#!/bin/bash
+# Adapted from the KaiT2en guide. Special thanks to Deqrocks and the KaiT2en contributors.
+# EFI partition transfer method credit goes to the T2 Linux guide.
+set -Eeuo pipefail
+shopt -s nullglob
+
+_on_error() {
+	local status=$?
+	local line=$1
+	if (( BASH_SUBSHELL > 0 )); then
+		exit "$status"
+	fi
+	printf '[-] Command failed at line %s (status %s)\n' "$line" "$status" >&2
+	exit "$status"
+}
+trap '_on_error "$LINENO"' ERR
+
+readonly SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" &>/dev/null && pwd)"
+if [[ -f "$SCRIPT_DIR/lib.sh" ]]; then
+	readonly LIB_DIR="$SCRIPT_DIR"
+else
+	readonly LIB_DIR="/usr/lib/brcmfw"
+fi
+source "$LIB_DIR/lib.sh"
+
+main() {
+	_parse_args "$@"
+
+	if [[ "$(uname -s)" == "Darwin" ]]; then
+		source "$LIB_DIR/macos.sh"
+	elif [[ "$(uname -s)" == "Linux" ]]; then
+		source "$LIB_DIR/linux.sh"
+	else
+		_error "Unsupported operating system."
+	fi
+}
+
+main "$@"

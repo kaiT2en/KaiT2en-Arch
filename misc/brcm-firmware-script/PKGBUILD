@@ -1,0 +1,24 @@
+# Maintainer: Turann_ (turannul) <turanull000@gmail.com>
+
+pkgname=brcm-firmware-script
+pkgver=0.0.3
+pkgrel=1
+pkgdesc="Gather and install Apple Broadcom Wi-Fi and Bluetooth firmware"
+arch=('any')
+source=('brcmfw' 'lib.sh' 'linux.sh' 'macos.sh')
+sha256sums=(
+	'222e61fad2c0b63d30be42fa5ef47e3971b8356bae4fc3fbe17e970cb9be061a'
+	'09970f4a5ae3d769ee2c4ab23f77f82079dc186c414d4fd5dba1daf23f2c4aad'
+	'7111c6bfd8a066126e7b0b7ac7f9288944a4003a06bb6d879952e9e6061ec99c'
+	'eb0c330edd071f2d06d5b8babde7ee4f1199cf239806993f9db85efea3ddafdf'
+)
+
+check() {
+	bash -n "$srcdir/brcmfw" "$srcdir/lib.sh" "$srcdir/linux.sh" "$srcdir/macos.sh"
+}
+
+package() {
+	install -Dm0755 "$srcdir/brcmfw" "$pkgdir/usr/bin/brcmfw"
+	install -Dm0644 "$srcdir/lib.sh" "$pkgdir/usr/lib/$pkgname/lib.sh"
+	install -Dm0644 "$srcdir/linux.sh" "$pkgdir/usr/lib/$pkgname/linux.sh"
+}
