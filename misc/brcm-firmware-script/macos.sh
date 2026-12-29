@@ -1,4 +1,4 @@
-_info "Running on macOS, preparing to gather firmware..."
+_info "Running on macOS, gathering firmware..."
 _tip "Tip: For best results, ensure macOS is up to date before gathering to obtain the latest firmware."
 echo ""
 

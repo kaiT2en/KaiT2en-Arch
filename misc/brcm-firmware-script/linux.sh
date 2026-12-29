@@ -1,7 +1,7 @@
 distro=$(awk -F= '$1=="ID" { gsub(/"/, "", $2); print toupper(substr($2,1,1)) substr($2,2) }' /etc/os-release 2>/dev/null) || :
-distro="${distro:-Linux}"
-_info "Running on ${distro}, preparing to install firmware..."
-_tip "Note: If you previously installed firmware via your package manager (e.g. 'apple-bcm-firmware'), please remove it first to avoid conflicts."
+distro="${distro:-UnknownLinux}"
+_info "Running on ${distro}, installing firmware..."
+_tip "Note: If you previously installed firmware via your package manager (i.e 'apple-bcm-firmware'), please remove it first to avoid conflicts."
 echo ""
 
 if [[ "$DRY_RUN" == true ]]; then

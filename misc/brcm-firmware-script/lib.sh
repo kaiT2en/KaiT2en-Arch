@@ -55,7 +55,7 @@ POSITIONAL_ARGS=()
 
 _usage() {
 	cat <<EOF
-Usage: ${0##*/} [options] [path_or_efi_dev]
+Usage: ${0##*/} [options] [efi_partition | firmware_path]
 
 Options:
   -n, --dry-run   Preview actions without copying files, mounting EFI, or reloading drivers
@@ -94,19 +94,6 @@ _parse_args() {
 				;;
 		esac
 	done
-}
-
-_confirm() {
-	local prompt="$1"
-	local default="${2:-N}"
-	local ans
-	if [[ "$default" == "Y" ]]; then
-		read -r -p "${prompt} [Y/n] " ans
-		[[ -z "$ans" || "$ans" == [yY] || "$ans" == [yY][eE][sS] ]]
-	else
-		read -r -p "${prompt} [y/N] " ans
-		[[ "$ans" == [yY] || "$ans" == [yY][eE][sS] ]]
-	fi
 }
 
 _pick_one() {
@@ -594,12 +581,6 @@ _get_fw() {
 		efi_dev="$EFI_DEV"
 
 		_info "Detected ${efi_kind} EFI partition: /dev/${efi_dev}"
-		if ! _confirm "Write firmware and manifest.json to ${efi_kind} EFI partition (/dev/${efi_dev}:/firmware)?" Y; then
-			_warn "Gathering aborted."
-			_cleanup_get_fw
-			trap - EXIT INT TERM
-			return 0
-		fi
 	fi
 	local existing_mount target_dir=""
 	existing_mount=$(_plist_value "/dev/${efi_dev}" MountPoint || :)
@@ -785,12 +766,7 @@ _install_wl_fw() {
 	echo ""
 
 	if [[ "$DRY_RUN" == true ]]; then
-		_info "[dry-run] Skipping Wi-Fi firmware install and brcmfmac_wcc driver reload."
-		return 0
-	fi
-
-	if ! _confirm "Install Wi-Fi firmware to ${DEST_DIR}?" Y; then
-		_warn "Wi-Fi installation aborted."
+		_info "[dry-run] Skipping Wi-Fi firmware install and brcmfmac driver reload."
 		return 0
 	fi
 
@@ -801,23 +777,21 @@ _install_wl_fw() {
 	sudo install -m 0644 "${WL_NVRAM}" "${DEST_DIR}/${target_nvram}"
 
 	_info "Reloading brcmfmac..."
-	if lsmod | grep -q '^brcmfmac '; then
-		sudo modprobe -rv brcmfmac_wcc
-	    sudo modprobe -rv brcmfmac
-		sleep 5
-	fi
-	sudo modprobe -v brcmfmac
-	sudo modprobe -v brcmfmac_wcc
-
-	if command -v systemctl &>/dev/null; then
-		local svc
-		for svc in iwd wpa_supplicant; do
-			if systemctl is-active --quiet "${svc}.service"; then
-				_info "Restarting ${svc}..."
-				sudo systemctl restart "${svc}.service"
-			fi
-		done
-	fi
+	mods=(brcmfmac_wcc brcmfmac)
+	for mod in "${mods[@]}"; do
+		sudo modprobe -rv "$mod"
+	done
+	sleep 3
+	for (( i = ${#mods[@]} - 1; i >= 0; i-- )); do
+		sudo modprobe -v "${mods[i]}"
+	done
+	sleep 3
+	for svc in iwd.service wpa_supplicant.service; do
+		if systemctl is-active --quiet "${svc}"; then
+			_info "Restarting ${svc}..."
+			sudo systemctl restart "${svc}"
+		fi
+	done
 	_success "Wi-Fi firmware installed."
 }
 
@@ -923,11 +897,6 @@ _install_bt_fw() {
 
 	if [[ "$DRY_RUN" == true ]]; then
 		_info "[dry-run] Skipping Bluetooth firmware install and hci_bcm4377 driver reload."
-		return 0
-	fi
-
-	if ! _confirm "Install Bluetooth firmware to ${DEST_DIR}?" Y; then
-		_warn "Bluetooth installation aborted."
 		return 0
 	fi
 
