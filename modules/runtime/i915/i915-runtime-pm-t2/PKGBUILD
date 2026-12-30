@@ -1,16 +1,16 @@
 # Maintainer: André Eikmeyer (deqrocks) <dev@deq.rocks>
 # Packager: Turann_ (turannul) <turanull000@gmail.com>
 
-_kfile=$(pacman -Ql linux-t2-headers 2>/dev/null | awk '/\/build\/Makefile$/ {print $2; exit}')
-[[ -z $_kfile ]] && _kfile=$(pacman -Fl linux-t2-headers 2>/dev/null | awk '/\/build\/Makefile$/ {print $2; exit}')
-[[ -n ${_kfile:?linux-t2-headers not found (install it, or run 'pacman -Fy' for the sync file list).} ]]
-_krelease=$(basename "$(dirname "$(dirname "$_kfile")")")
-_upstream=${_krelease%%-*}
-[[ $_upstream =~ ^[0-9]+\.[0-9]+\.0$ ]] && _upstream=${_upstream%.0}
-_major=${_upstream%%.*}
 _kver=$(pacman -Si linux-t2-headers 2>/dev/null | awk '/^Version/{print $3; exit}')
-_hash=$(curl -fsSL "https://cdn.kernel.org/pub/linux/kernel/v${_upstream%%.*}.x/sha256sums.asc" | awk -v f="linux-${_upstream}.tar.xz" '$2==f {print $1}')
 [[ -n ${_kver:?Cannot find linux-t2-headers version.} ]]
+_knum=${_kver%%.arch*}
+[[ -n ${_knum:?Cannot parse linux-t2-headers version ${_kver}.} ]]
+_ksuffix=${_kver#"${_knum}."}
+_upstream=$_knum
+[[ $_upstream == *.*.0 ]] && _upstream=${_upstream%.0}
+_major=${_upstream%%.*}
+_krelease="${_knum}-${_ksuffix%%-*}-Watanare-T2-${_ksuffix##*-}-t2"
+_hash=$(curl -fsSL "https://cdn.kernel.org/pub/linux/kernel/v${_major}.x/sha256sums.asc" | awk -v f="linux-${_upstream}.tar.xz" '$2==f {print $1}')
 [[ -n ${_hash:?Cannot find Hashes for kernel ${_kver}.} ]]
 
 pkgname=kait2en-i915-runtime-pm-t2
@@ -69,8 +69,7 @@ prepare() {
 
 build() {
     local _kdir _cfg _i915 _display _m
-    _kdir=$(pacman -Ql linux-t2-headers | awk '/\/build\/Makefile$/ {print $2}' | xargs dirname)
-    [[ -n ${_kdir:?linux-t2-headers KDIR not found} ]]
+    _kdir="/usr/lib/modules/$_krelease/build"
     _cfg="$_kdir/.config"
     _i915="$srcdir/linux/drivers/gpu/drm/i915"
     _display="$srcdir/linux/drivers/gpu/drm/display"
@@ -94,14 +93,11 @@ build() {
 }
 
 package() {
-    local _kdir _k _m
-    _kdir=$(pacman -Ql linux-t2-headers | awk '/\/build\/Makefile$/ {print $2}' | xargs dirname)
-    [[ -n ${_kdir:?linux-t2-headers KDIR not found} ]]
-    _k=$(basename "$(dirname "$_kdir")")
+    local _m
     for _m in "$srcdir/linux/drivers/gpu/drm/display/drm_display_helper.ko.zst" \
               "$srcdir/linux/drivers/gpu/drm/i915/i915.ko.zst"; do
         [[ -f "$_m" ]] || { fail "${_m##*/} was not built"; return 1; }
-        install -Dpm 0644 "$_m" "$pkgdir/usr/lib/modules/$_k/updates/${_m##*/}"
+        install -Dpm 0644 "$_m" "$pkgdir/usr/lib/modules/$_krelease/updates/${_m##*/}"
     done
     install -D -m0644 "$startdir/modprobe.d/kait2en-i915-runtime-pm-t2.conf" "$pkgdir/usr/lib/modprobe.d/kait2en-i915-runtime-pm-t2.conf"
     install -D -m0644 "$startdir/libalpm/70-kait2en-i915-runtime-pm-t2.hook" "$pkgdir/usr/share/libalpm/hooks/70-kait2en-i915-runtime-pm-t2.hook"

@@ -1,16 +1,13 @@
 # Maintainer: André Eikmeyer (deqrocks) <dev@deq.rocks>
 # Packager: Turann_ (turannul) <turanull000@gmail.com>
 
-_kfile=$(pacman -Ql linux-cachyos-headers 2>/dev/null | awk '/\/build\/Makefile$/ {print $2; exit}')
-[[ -z $_kfile ]] && _kfile=$(pacman -Fl linux-cachyos-headers 2>/dev/null | awk '/\/build\/Makefile$/ {print $2; exit}')
-[[ -n ${_kfile:?linux-cachyos-headers not found (install it, or run 'pacman -Fy' for the sync file list).} ]]
-_krelease=$(basename "$(dirname "$(dirname "$_kfile")")")
-_upstream=${_krelease%%-*}
-[[ $_upstream =~ ^[0-9]+\.[0-9]+\.0$ ]] && _upstream=${_upstream%.0}
-_major=${_upstream%%.*}
 _kver=$(pacman -Si linux-cachyos-headers 2>/dev/null | awk '/^Version/{print $3; exit}')
-_hash=$(curl -fsSL "https://cdn.kernel.org/pub/linux/kernel/v${_upstream%%.*}.x/sha256sums.asc" | awk -v f="linux-${_upstream}.tar.xz" '$2==f {print $1}')
 [[ -n ${_kver:?Cannot find linux-cachyos-headers version.} ]]
+_upstream=${_kver%%-*}
+[[ $_upstream == *.*.0 ]] && _upstream=${_upstream%.0}
+_major=${_upstream%%.*}
+_krelease=${_kver}-cachyos
+_hash=$(curl -fsSL "https://cdn.kernel.org/pub/linux/kernel/v${_major}.x/sha256sums.asc" | awk -v f="linux-${_upstream}.tar.xz" '$2==f {print $1}')
 [[ -n ${_hash:?Cannot find Hashes for kernel ${_kver}.} ]]
 
 pkgname=kait2en-thunderbolt-runtime-pm-cachy
@@ -60,8 +57,7 @@ prepare() {
 
 build() {
     local _kdir _cfg _tb
-    _kdir=$(pacman -Ql linux-cachyos-headers | awk '/\/build\/Makefile$/ {print $2}' | xargs dirname)
-    [[ -n ${_kdir:?linux-cachyos-headers KDIR not found} ]]
+    _kdir="/usr/lib/modules/$_krelease/build"
     _cfg="$_kdir/.config"
     _tb="$srcdir/linux/drivers/thunderbolt"
 
@@ -78,11 +74,7 @@ build() {
 }
 
 package() {
-    local _kdir _k
-    _kdir=$(pacman -Ql linux-cachyos-headers | awk '/\/build\/Makefile$/ {print $2}' | xargs dirname)
-    [[ -n ${_kdir:?linux-cachyos-headers KDIR not found} ]]
-    _k=$(basename "$(dirname "$_kdir")")
-    install -Dpm 0644 "$srcdir/linux/drivers/thunderbolt/thunderbolt.ko.zst" "$pkgdir/usr/lib/modules/$_k/updates/thunderbolt.ko.zst"
+    install -Dpm 0644 "$srcdir/linux/drivers/thunderbolt/thunderbolt.ko.zst" "$pkgdir/usr/lib/modules/$_krelease/updates/thunderbolt.ko.zst"
     install -D -m0644 "$startdir/libalpm/70-kait2en-thunderbolt-runtime-pm-cachy.hook" "$pkgdir/usr/share/libalpm/hooks/70-kait2en-thunderbolt-runtime-pm-cachy.hook"
     install -D -m0755 "$startdir/libalpm/kait2en-thunderbolt-runtime-pm-cachy" "$pkgdir/usr/share/libalpm/scripts/kait2en-thunderbolt-runtime-pm-cachy"
     install -Dpm 0644 "$srcdir/KaiT2en-Fedora/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"

@@ -1,16 +1,13 @@
 # Maintainer: André Eikmeyer (deqrocks) <dev@deq.rocks>
 # Packager: Turann_ (turannul) <turanull000@gmail.com>
 
-_kfile=$(pacman -Ql linux-cachyos-headers 2>/dev/null | awk '/\/build\/Makefile$/ {print $2; exit}')
-[[ -z $_kfile ]] && _kfile=$(pacman -Fl linux-cachyos-headers 2>/dev/null | awk '/\/build\/Makefile$/ {print $2; exit}')
-[[ -n ${_kfile:?linux-cachyos-headers not found (install it, or run 'pacman -Fy' for the sync file list).} ]]
-_krelease=$(basename "$(dirname "$(dirname "$_kfile")")")
-_upstream=${_krelease%%-*}
-[[ $_upstream =~ ^[0-9]+\.[0-9]+\.0$ ]] && _upstream=${_upstream%.0}
-_major=${_upstream%%.*}
 _kver=$(pacman -Si linux-cachyos-headers 2>/dev/null | awk '/^Version/{print $3; exit}')
-_hash=$(curl -fsSL "https://cdn.kernel.org/pub/linux/kernel/v${_upstream%%.*}.x/sha256sums.asc" | awk -v f="linux-${_upstream}.tar.xz" '$2==f {print $1}')
 [[ -n ${_kver:?Cannot find linux-cachyos-headers version.} ]]
+_upstream=${_kver%%-*}
+[[ $_upstream == *.*.0 ]] && _upstream=${_upstream%.0}
+_major=${_upstream%%.*}
+_krelease=${_kver}-cachyos
+_hash=$(curl -fsSL "https://cdn.kernel.org/pub/linux/kernel/v${_major}.x/sha256sums.asc" | awk -v f="linux-${_upstream}.tar.xz" '$2==f {print $1}')
 [[ -n ${_hash:?Cannot find Hashes for kernel ${_kver}.} ]]
 
 pkgname=kait2en-wireless-runtime-pm-cachy
@@ -60,8 +57,7 @@ prepare() {
 build() {
     local _kdir _cfg _brcm _bt _m
     local -a _flags _args _mods
-    _kdir=$(pacman -Ql linux-cachyos-headers | awk '/\/build\/Makefile$/ {print $2}' | xargs dirname)
-    [[ -n ${_kdir:?linux-cachyos-headers KDIR not found} ]]
+    _kdir="/usr/lib/modules/$_krelease/build"
     _cfg="$_kdir/.config"
     _brcm="$srcdir/linux/drivers/net/wireless/broadcom/brcm80211/brcmfmac"
     _bt="$srcdir/linux/drivers/bluetooth"
@@ -96,15 +92,12 @@ build() {
 }
 
 package() {
-    local _kdir _k _m
-    _kdir=$(pacman -Ql linux-cachyos-headers | awk '/\/build\/Makefile$/ {print $2}' | xargs dirname)
-    [[ -n ${_kdir:?linux-cachyos-headers KDIR not found} ]]
-    _k=$(basename "$(dirname "$_kdir")")
+    local _m
     for _m in "$srcdir/linux/drivers/net/wireless/broadcom/brcm80211/brcmfmac"/brcmfmac.ko.zst \
               "$srcdir/linux/drivers/net/wireless/broadcom/brcm80211/brcmfmac"/{wcc,cyw,bca}/*.ko.zst \
               "$srcdir/linux/drivers/bluetooth"/{btbcm,hci_uart,hci_bcm4377}.ko.zst; do
         [[ -f "$_m" ]] || { fail "${_m##*/} was not built"; return 1; }
-        install -Dpm 0644 "$_m" "$pkgdir/usr/lib/modules/$_k/updates/${_m##*/}"
+        install -Dpm 0644 "$_m" "$pkgdir/usr/lib/modules/$_krelease/updates/${_m##*/}"
     done
     install -D -m0644 "$startdir/libalpm/70-kait2en-wireless-runtime-pm-cachy.hook" "$pkgdir/usr/share/libalpm/hooks/70-kait2en-wireless-runtime-pm-cachy.hook"
     install -D -m0755 "$startdir/libalpm/kait2en-wireless-runtime-pm-cachy" "$pkgdir/usr/share/libalpm/scripts/kait2en-wireless-runtime-pm-cachy"
