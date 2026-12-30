@@ -20,6 +20,7 @@ grant_pacman() {
 run_makepkg() {
   setup_repos_for_package "$1"
   makepkg_as_user "$1" --syncdeps --noconfirm --clean --cleanbuild --force
+  makepkg_as_user "$1" --printsrcinfo > "$1/.SRCINFO"
 }
 
 build_unsigned() {

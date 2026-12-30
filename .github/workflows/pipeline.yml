@@ -145,6 +145,8 @@ jobs:
           path: |
             ${{ matrix.package.dir }}/*.pkg.tar.zst
             ${{ matrix.package.dir }}/PKGBUILD
+            ${{ matrix.package.dir }}/.SRCINFO
+          include-hidden-files: true
           if-no-files-found: error
 
   prepare_repo:

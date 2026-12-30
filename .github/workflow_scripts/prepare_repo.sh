@@ -108,7 +108,7 @@ pkgrel_of_file() {
 }
 
 sync_pkgbuilds() {
-  local p n dir cur new art bver brel
+  local p n dir cur new srcinfo art bver brel
   [ -d "$ws/artifacts" ] || return 0
   while IFS= read -r p; do
     n=$(pkgname_of "$(dirname "$p")")
@@ -123,6 +123,14 @@ sync_pkgbuilds() {
       echo "chore: updated $dir/PKGBUILD..." >&2
       cp --force "$p" "$dir/PKGBUILD"
       updated_pkgs="${updated_pkgs:+$updated_pkgs }$n"
+    fi
+    srcinfo="$(dirname "$p")/.SRCINFO"
+    if [ -f "$srcinfo" ] && ! cmp --silent "$srcinfo" "$dir/.SRCINFO" 2>/dev/null; then
+      cp --force "$srcinfo" "$dir/.SRCINFO"
+      case " $updated_pkgs " in
+        *" $n "*) ;;
+        *) updated_pkgs="${updated_pkgs:+$updated_pkgs }$n" ;;
+      esac
     fi
     art=$(find "$(dirname "$p")" -maxdepth 1 -type f -name '*.pkg.tar.zst' | head -n 1)
     if [ -n "$art" ] && [ -f "$art" ]; then
@@ -199,10 +207,13 @@ gen_installed_files() {
 
 commit_main() {
   local what="${updated_pkgs:+$updated_pkgs updated.}"
-  local -a pkgbuilds=()
+  local -a pkgbuilds=() srcinfos=()
   cd "$ws"
   mapfile -t pkgbuilds < <(all_pkgs | sed 's|$|/PKGBUILD|')
-  git add installed_files.txt "${pkgbuilds[@]}"
+  mapfile -t srcinfos < <(all_pkgs | sed 's|$|/.SRCINFO|' | while IFS= read -r f; do
+    if [ -f "$f" ]; then printf '%s\n' "$f"; fi
+  done)
+  git add installed_files.txt "${pkgbuilds[@]}" "${srcinfos[@]}"
   commit_push "chore: ${what:-update installed_files.txt} [skip ci]" main
 }
 
