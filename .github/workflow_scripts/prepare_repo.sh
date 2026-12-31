@@ -85,6 +85,44 @@ prune_pkgrels() {
   echo "pruned $drops pkgrel-superseded archive(s)"
 }
 
+prune_versions() {
+  local keep="${KEEP_PKG:-5}" f g n i placed removed=0
+  local -a ordered=()
+  local -A seen=()
+  for f in x86_64/*.pkg.tar.zst; do
+    [ -f "$f" ] || continue
+    n=$(pkgfile_name "$f")
+    [ -n "${seen["$n"]:-}" ] && continue
+    seen["$n"]=1
+    ordered=()
+    for g in x86_64/*.pkg.tar.zst; do
+      [ -f "$g" ] || continue
+      [ "$(pkgfile_name "$g")" = "$n" ] || continue
+      placed=0
+      i=0
+      while (( i < ${#ordered[@]} )); do
+        if [ "$(version_cmp "$(pkgfile_ver "$g")" "$(pkgfile_ver "${ordered[$i]}")")" = "1" ]; then
+          ordered=("${ordered[@]:0:i}" "$g" "${ordered[@]:i}")
+          placed=1
+          break
+        fi
+        i=$((i + 1))
+      done
+      if [ "$placed" -eq 0 ]; then
+        ordered+=("$g")
+      fi
+    done
+    i=keep
+    while (( i < ${#ordered[@]} )); do
+      echo "prune-version: $(basename "${ordered[$i]}") (keeping newest $keep for $n)"
+      rm --force --verbose "${ordered[$i]}"
+      removed=$((removed + 1))
+      i=$((i + 1))
+    done
+  done
+  echo "pruned $removed old version archive(s)"
+}
+
 commit_push() {
   git diff --cached --quiet && { echo "No changes to commit on $2."; return; }
   git commit --message="$1"
@@ -224,6 +262,7 @@ prepare_repo() {
   step sync_pkgs
   step prune_orphans
   step prune_pkgrels
+  step prune_versions
   step publish_pages
   cd "$ws"
   step sync_pkgbuilds

@@ -14,7 +14,7 @@ on:
   workflow_dispatch:
     inputs:
       target:
-        description: 'Package to build ("autodetect" = full version sweep)'
+        description: 'Select which package to build'
         required: false
         default: 'autodetect'
         type: choice
@@ -90,6 +90,7 @@ env:
   npm_config_cache: ${{ github.workspace }}/.npm-cache
   PACKAGER: "Turann_ (turannul) <turanull000@gmail.com>"
   REPO_NAME: "kait2en-arch"
+  KEEP_PKG: "5"
 
 jobs:
   detect:
