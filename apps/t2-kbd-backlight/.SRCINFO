@@ -1,0 +1,20 @@
+pkgbase = t2-kbd-backlight
+	pkgdesc = Keyboard backlight idle timeout for Apple T2 MacBooks
+	pkgver = 0.1.0.r3.6915384
+	pkgrel = 1
+	url = https://kait2en.org/documentation.html#t2-keyboard-backlight
+	arch = x86_64
+	groups = kait2en-apps
+	license = GPL-3.0-or-later
+	makedepends = cargo
+	makedepends = git
+	makedepends = libinput
+	depends = upower
+	provides = t2-kbd-backlight-git
+	conflicts = t2-kbd-backlight-git
+	replaces = t2-kbd-backlight-git
+	backup = etc/kait2en/kbd-backlight.toml
+	source = git+https://github.com/kaiT2en/KaiT2en-Fedora.git
+	sha256sums = SKIP
+
+pkgname = t2-kbd-backlight

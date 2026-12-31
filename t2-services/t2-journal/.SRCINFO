@@ -1,0 +1,18 @@
+pkgbase = t2-journal
+	pkgdesc = Utility for Apple T2 bridgeOS logs
+	pkgver = 0.1.0.r23.6915384
+	pkgrel = 1
+	url = https://kait2en.org/documentation.html#t2-journal
+	arch = x86_64
+	groups = kait2en-tools
+	license = GPL-3.0-or-later
+	makedepends = cargo
+	makedepends = git
+	depends = t2-services
+	provides = t2-journal-git
+	conflicts = t2-journal-git
+	replaces = t2-journal-git
+	source = git+https://github.com/kaiT2en/KaiT2en-Fedora.git
+	sha256sums = SKIP
+
+pkgname = t2-journal

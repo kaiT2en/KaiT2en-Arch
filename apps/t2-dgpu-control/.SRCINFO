@@ -1,0 +1,22 @@
+pkgbase = t2-dgpu-control
+	pkgdesc = Discrete GPU power and boot-GPU selector for dual-GPU Macs
+	pkgver = 0.1.0.r20.6915384
+	pkgrel = 1
+	url = https://kait2en.org/documentation.html#t2-gpu-control
+	install = t2-dgpu-control.install
+	arch = x86_64
+	license = GPL-3.0-or-later
+	makedepends = cargo
+	makedepends = git
+	depends = gtk4
+	depends = libadwaita
+	depends = polkit
+	depends = kait2en-assets
+	provides = t2-dgpu-control-git
+	conflicts = t2-hybrid-gpu-control
+	conflicts = t2-dgpu-control-git
+	replaces = t2-dgpu-control-git
+	source = git+https://github.com/kaiT2en/KaiT2en-Fedora.git
+	sha256sums = SKIP
+
+pkgname = t2-dgpu-control

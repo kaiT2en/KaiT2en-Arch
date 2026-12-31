@@ -1,0 +1,19 @@
+pkgbase = t2sep-dkms
+	pkgdesc = KaiT2en SEP mailbox module
+	pkgver = 0.7.r4.6915384
+	pkgrel = 1
+	url = https://github.com/kaiT2en/KaiT2en-Fedora
+	arch = x86_64
+	groups = kait2en-modules
+	license = GPL-2.0-only
+	makedepends = git
+	depends = dkms
+	optdepends = linux-cachyos-headers: build modules against the Cachy kernel
+	optdepends = linux-headers: build modules against the Arch kernel
+	optdepends = linux-t2-headers: build modules against the T2 kernel
+	provides = t2sep
+	conflicts = t2sep
+	source = git+https://github.com/kaiT2en/KaiT2en-Fedora.git
+	sha256sums = SKIP
+
+pkgname = t2sep-dkms

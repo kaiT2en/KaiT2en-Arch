@@ -1,0 +1,25 @@
+pkgbase = t2-drop
+	pkgdesc = AirDrop to Apple devices over AWDL, the system service of T2 AirShare
+	pkgver = 0.1.0.r12.1f9287d
+	pkgrel = 1
+	url = https://kait2en.org/documentation.html#t2-airshare
+	arch = x86_64
+	groups = kait2en-apps
+	license = GPL-3.0-or-later
+	makedepends = cargo
+	makedepends = git
+	depends = bluez
+	depends = dbus
+	depends = systemd
+	depends = networkmanager
+	optdepends = kait2en-wireless-runtime-pm: Patched brcmfmac with AWDL for stock Arch kernel (linux)
+	optdepends = kait2en-wireless-runtime-pm-t2: Patched brcmfmac with AWDL for T2 kernel (linux-t2)
+	optdepends = kait2en-wireless-runtime-pm-cachy: Patched brcmfmac with AWDL for CachyOS kernel (linux-cachyos)
+	provides = t2-drop-git
+	conflicts = t2-drop-git
+	replaces = t2-drop-git
+	options = !lto
+	source = git+https://github.com/kaiT2en/KaiT2en-Fedora.git
+	sha256sums = SKIP
+
+pkgname = t2-drop

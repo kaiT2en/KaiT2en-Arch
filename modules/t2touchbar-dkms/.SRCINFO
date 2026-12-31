@@ -1,0 +1,27 @@
+pkgbase = t2touchbar-dkms
+	pkgdesc = KaiT2en TouchBar & HID (keyboard) module[s]
+	pkgver = 0.1.r19.6915384
+	pkgrel = 1
+	url = https://github.com/kaiT2en/KaiT2en-Fedora
+	arch = x86_64
+	groups = kait2en-modules
+	license = GPL-2.0-only
+	makedepends = git
+	depends = dkms
+	depends = apple-t2-bridge-dkms
+	depends = t2smc
+	optdepends = linux-cachyos-headers: build modules against the Cachy kernel
+	optdepends = linux-headers: build modules against the Arch kernel
+	optdepends = linux-t2-headers: build modules against the T2 kernel
+	provides = t2touchbar
+	provides = t2hid
+	provides = t2touchbar_bl
+	provides = t2touchbar_kbd
+	conflicts = t2touchbar
+	conflicts = t2hid
+	conflicts = t2touchbar_bl
+	conflicts = t2touchbar_kbd
+	source = git+https://github.com/kaiT2en/KaiT2en-Fedora.git
+	sha256sums = SKIP
+
+pkgname = t2touchbar-dkms

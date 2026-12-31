@@ -1,0 +1,25 @@
+pkgbase = apple-t2-alsa-ucm-conf
+	pkgdesc = ALSA UCM configuration for the snd-apple-t2 driver
+	pkgver = 0.5.r1.6ddacd9
+	pkgrel = 1
+	url = https://github.com/kaiT2en/KaiT2en-Fedora
+	install = apple-t2-alsa-ucm-conf.install
+	arch = any
+	groups = kait2en-audio
+	license = GPL-2.0-only
+	makedepends = git
+	depends = apple-t2-bridge-dkms
+	optdepends = pipewire
+	optdepends = pulseaudio
+	provides = apple-t2-audio-config
+	provides = apple-t2-audio-config-alt
+	conflicts = apple-t2-audio-config
+	conflicts = apple-t2-audio-config-alt
+	conflicts = t2bce_audio-alsa-ucm-conf
+	replaces = apple-t2-audio-config
+	replaces = apple-t2-audio-config-alt
+	replaces = t2bce_audio-alsa-ucm-conf
+	source = git+https://github.com/kaiT2en/KaiT2en-Fedora.git
+	sha256sums = SKIP
+
+pkgname = apple-t2-alsa-ucm-conf

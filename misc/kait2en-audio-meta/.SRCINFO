@@ -1,0 +1,13 @@
+pkgbase = kait2en-audio-meta
+	pkgdesc = KaiT2en audio metapackage.
+	pkgver = 0.5.1
+	pkgrel = 1
+	url = https://github.com/kaiT2en/KaiT2en-Fedora
+	arch = any
+	groups = kait2en
+	groups = kait2en-audio
+	depends = apple-t2-alsa-ucm-conf
+	depends = t2-dsp
+	depends = kait2en-rtc-sync
+
+pkgname = kait2en-audio-meta

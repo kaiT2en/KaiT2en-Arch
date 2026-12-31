@@ -1,0 +1,15 @@
+pkgbase = kait2en-assets
+	pkgdesc = Shared branding assets and fonts
+	pkgver = r21.6915384
+	pkgrel = 1
+	url = https://github.com/kaiT2en/KaiT2en-Fedora
+	arch = any
+	license = GPL-3.0-or-later
+	makedepends = git
+	provides = kait2en-assets-git
+	conflicts = kait2en-assets-git
+	replaces = kait2en-assets-git
+	source = git+https://github.com/kaiT2en/KaiT2en-Fedora.git
+	sha256sums = SKIP
+
+pkgname = kait2en-assets

@@ -1,0 +1,17 @@
+pkgbase = kait2en-acpi-fixes
+	pkgdesc = T2 Mac ACPI firmware fixes (CpuSSDT dynamic-load and DSDT _OSC overrides)
+	pkgver = r6.6915384
+	pkgrel = 1
+	url = https://github.com/kaiT2en/KaiT2en-Fedora
+	install = kait2en-acpi-fixes.install
+	arch = any
+	groups = kait2en
+	license = GPL-3.0-or-later
+	makedepends = git
+	depends = python
+	depends = acpica
+	depends = mkinitcpio>=42
+	source = git+https://github.com/kaiT2en/KaiT2en-Fedora.git
+	sha256sums = SKIP
+
+pkgname = kait2en-acpi-fixes

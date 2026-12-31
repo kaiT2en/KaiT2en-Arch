@@ -1,0 +1,14 @@
+pkgbase = kait2en-rtc-sync
+	pkgdesc = Sync the T2 SMC RTC to system time once time synchronization has completed
+	pkgver = 0.1.0
+	pkgrel = 1
+	install = kait2en-rtc-sync.install
+	arch = any
+	groups = kait2en
+	license = GPL-3.0-or-later
+	depends = t2smc
+	conflicts = chrony
+	source = kait2en-rtc-sync.service
+	sha256sums = cc93b6880bef36978b569c40aa9ec099847408a5533e1d9a3b3bb567df31d38a
+
+pkgname = kait2en-rtc-sync

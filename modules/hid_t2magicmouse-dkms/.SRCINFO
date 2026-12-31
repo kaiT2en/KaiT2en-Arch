@@ -1,0 +1,19 @@
+pkgbase = hid_t2magicmouse-dkms
+	pkgdesc = KaiT2en Apple HID module
+	pkgver = 0.1.r7.6915384
+	pkgrel = 1
+	url = https://github.com/kaiT2en/KaiT2en-Fedora
+	arch = x86_64
+	groups = kait2en-modules
+	license = GPL-2.0-only
+	makedepends = git
+	depends = dkms
+	optdepends = linux-cachyos-headers: build modules against the Cachy kernel
+	optdepends = linux-headers: build modules against the Arch kernel
+	optdepends = linux-t2-headers: build modules against the T2 kernel
+	provides = hid_t2magicmouse
+	conflicts = hid_t2magicmouse
+	source = git+https://github.com/kaiT2en/KaiT2en-Fedora.git
+	sha256sums = SKIP
+
+pkgname = hid_t2magicmouse-dkms

@@ -1,0 +1,17 @@
+pkgbase = kait2en-plymouth-theme
+	pkgdesc = KaiT2en Plymouth boot splash theme
+	pkgver = r7.6dee853
+	pkgrel = 1
+	url = https://github.com/kaiT2en/KaiT2en-Fedora
+	arch = any
+	groups = kait2en-themes
+	license = GPL-3.0-or-later
+	makedepends = git
+	depends = plymouth
+	provides = kait2en-plymouth-theme-git
+	conflicts = kait2en-plymouth-theme-git
+	replaces = kait2en-plymouth-theme-git
+	source = git+https://github.com/kaiT2en/KaiT2en-Fedora.git
+	sha256sums = SKIP
+
+pkgname = kait2en-plymouth-theme

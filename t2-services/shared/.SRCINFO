@@ -1,0 +1,18 @@
+pkgbase = t2-services
+	pkgdesc = Shared network and suspend integration
+	pkgver = r11.6915384
+	pkgrel = 1
+	url = https://github.com/kaiT2en/KaiT2en-Fedora
+	install = t2-services.install
+	arch = any
+	groups = kait2en-frameworks
+	license = GPL-3.0-or-later
+	makedepends = git
+	depends = bash
+	provides = t2-services-git
+	conflicts = t2-services-git
+	replaces = t2-services-git
+	source = git+https://github.com/kaiT2en/KaiT2en-Fedora.git
+	sha256sums = SKIP
+
+pkgname = t2-services

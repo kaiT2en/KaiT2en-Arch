@@ -1,0 +1,23 @@
+pkgbase = t2-force-click
+	pkgdesc = Trackpad click and force-click pressure and action configurator
+	pkgver = 0.1.0.r11.6915384
+	pkgrel = 1
+	url = https://kait2en.org/documentation.html#t2-force-click
+	install = t2-force-click.install
+	arch = x86_64
+	groups = kait2en-apps
+	license = GPL-3.0-or-later
+	makedepends = cargo
+	makedepends = git
+	depends = gtk4
+	depends = libadwaita
+	depends = kait2en-assets
+	depends = t2_precision_trackpad-dkms
+	depends = t2_trackpad_actuator-dkms
+	provides = t2-force-click-git
+	conflicts = t2-force-click-git
+	replaces = t2-force-click-git
+	source = git+https://github.com/kaiT2en/KaiT2en-Fedora.git
+	sha256sums = SKIP
+
+pkgname = t2-force-click

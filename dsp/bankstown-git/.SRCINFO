@@ -1,0 +1,17 @@
+pkgbase = bankstown-git
+	pkgdesc = Bankstown LV2 Plugin
+	pkgver = 1.1.0.r22.8e6f96f
+	pkgrel = 1
+	url = https://github.com/chadmed/bankstown
+	arch = x86_64
+	groups = kait2en-audio
+	license = MIT
+	makedepends = cargo
+	makedepends = git
+	depends = lv2
+	provides = bankstown=1.1.0.r22.8e6f96f
+	conflicts = bankstown
+	source = git+https://github.com/chadmed/bankstown.git
+	sha256sums = SKIP
+
+pkgname = bankstown-git

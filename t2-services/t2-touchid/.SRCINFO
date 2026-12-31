@@ -1,0 +1,22 @@
+pkgbase = t2-touchid
+	pkgdesc = T2 Touch ID bridge for fprintd
+	pkgver = 0.1.0.r15.6915384
+	pkgrel = 1
+	url = https://kait2en.org/documentation.html#touch-id
+	install = t2-touchid.install
+	arch = x86_64
+	groups = kait2en-tools
+	license = GPL-3.0-or-later
+	makedepends = cargo
+	makedepends = git
+	makedepends = libinput
+	depends = fprintd
+	depends = t2-services
+	optdepends = react-drm
+	optdepends = t2-touchbar
+	optdepends = polkit: Touch ID authorization for system and GUI dialogs
+	backup = etc/kait2en/t2-touchid.conf
+	source = git+https://github.com/kaiT2en/KaiT2en-Fedora.git
+	sha256sums = SKIP
+
+pkgname = t2-touchid

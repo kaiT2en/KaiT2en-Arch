@@ -1,0 +1,20 @@
+pkgbase = t2-ave
+	pkgdesc = T2 AVE encoder
+	pkgver = 0.1.0.r15.6915384
+	pkgrel = 1
+	url = https://github.com/kaiT2en/KaiT2en-Fedora
+	install = t2-ave.install
+	arch = x86_64
+	groups = kait2en-frameworks
+	license = GPL-3.0-or-later
+	makedepends = cargo
+	makedepends = git
+	depends = t2-services
+	depends = apple-t2-bridge-dkms
+	provides = t2-ave-git
+	conflicts = t2-ave-git
+	replaces = t2-ave-git
+	source = git+https://github.com/kaiT2en/KaiT2en-Fedora.git
+	sha256sums = SKIP
+
+pkgname = t2-ave

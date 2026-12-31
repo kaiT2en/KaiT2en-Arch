@@ -1,0 +1,19 @@
+pkgbase = kait2en-gdm-theme
+	pkgdesc = KaiT2en GDM login-screen theme
+	pkgver = r3.6915384
+	pkgrel = 1
+	url = https://github.com/kaiT2en/KaiT2en-Fedora
+	install = kait2en-gdm-theme.install
+	arch = any
+	groups = kait2en-themes
+	license = GPL-3.0-or-later
+	makedepends = git
+	depends = gdm
+	provides = kait2en-gdm-theme-git
+	conflicts = kait2en-gdm-theme-git
+	replaces = kait2en-gdm-theme-git
+	backup = etc/dconf/db/gdm.d/00-kait2en
+	source = git+https://github.com/kaiT2en/KaiT2en-Fedora.git
+	sha256sums = SKIP
+
+pkgname = kait2en-gdm-theme

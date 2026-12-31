@@ -1,0 +1,26 @@
+pkgbase = kait2en-apps-meta
+	pkgdesc = KaiT2en applications metapackage.
+	pkgver = 0.5.0
+	pkgrel = 3
+	url = https://github.com/kaiT2en/KaiT2en-Fedora
+	arch = any
+	groups = kait2en
+	depends = t2-ave
+	depends = t2-touchid
+	depends = kait2en-audio-meta
+	optdepends = t2-airshare: Share files with Android phones over Quick Share and with Apple devices over AirDrop
+	optdepends = t2-cpu-control: CPU power limit and thermal telemetry controller
+	optdepends = t2-dfr-creator: Create Touch Bar icons from images, text and glyphs (Touch Bar required)
+	optdepends = t2-debug: Live Apple T2 (bridgeOS) debugger over the Instruments dtservicehub
+	optdepends = t2-dgpu-control: Discrete GPU power and boot-GPU selector for dual-GPU Macs
+	optdepends = t2-fan-control: Fan speed controller and monitor
+	optdepends = t2-force-click: Trackpad click and force-click pressure and action configurator
+	optdepends = t2-hybrid-gpu-control: Configure hybrid graphics on MacBookPro15,1/16,1/16,4 iMac 20,1/20,2
+	optdepends = t2-journal: Utility for Apple T2 bridgeOS logs
+	optdepends = t2-power-explorer: Device topology and runtime power state explorer
+	optdepends = t2-power-tune: PCIe ASPM and system power optimization utility (!! Use with Caution !!)
+	optdepends = t2-smc-control: Hardware monitor and Apple SMC sensor utility
+	optdepends = t2-touchbar: Touch Bar replacement with dark-first display, media and F-key rows
+	optdepends = t2-zone-power: SMC power zone monitor and controller for T2 Macs
+
+pkgname = kait2en-apps-meta

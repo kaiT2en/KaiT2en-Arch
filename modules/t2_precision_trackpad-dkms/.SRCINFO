@@ -1,0 +1,20 @@
+pkgbase = t2_precision_trackpad-dkms
+	pkgdesc = KaiT2en precision trackpad module
+	pkgver = 0.01.r7.6915384
+	pkgrel = 1
+	url = https://github.com/kaiT2en/KaiT2en-Fedora
+	arch = x86_64
+	groups = kait2en-modules
+	license = GPL-2.0-only
+	makedepends = git
+	depends = dkms
+	depends = t2hid
+	optdepends = linux-cachyos-headers: build modules against the Cachy kernel
+	optdepends = linux-headers: build modules against the Arch kernel
+	optdepends = linux-t2-headers: build modules against the T2 kernel
+	provides = t2_precision_trackpad
+	conflicts = t2_precision_trackpad
+	source = git+https://github.com/kaiT2en/KaiT2en-Fedora.git
+	sha256sums = SKIP
+
+pkgname = t2_precision_trackpad-dkms

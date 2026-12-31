@@ -1,0 +1,30 @@
+pkgbase = t2-dsp
+	pkgdesc = Model-specific host-side audio DSP
+	pkgver = r17.f429d81
+	pkgrel = 1
+	url = https://kait2en.org/documentation.html#audio-dsp
+	install = t2-dsp.install
+	arch = any
+	groups = kait2en-audio
+	license = GPL-3.0-or-later
+	makedepends = git
+	makedepends = python
+	makedepends = make
+	depends = apple-t2-bridge-dkms
+	depends = apple-t2-alsa-ucm-conf
+	depends = pipewire
+	depends = pipewire-audio
+	depends = pipewire-pulse
+	depends = wireplumber>=0.5.8
+	depends = lsp-plugins-lv2
+	depends = python
+	depends = bankstown
+	provides = t2-dsp-git
+	conflicts = t2-dsp-git
+	conflicts = t2bce_audio-dsp
+	replaces = t2-dsp-git
+	replaces = t2bce_audio-dsp
+	source = git+https://github.com/kaiT2en/KaiT2en-Fedora.git
+	sha256sums = SKIP
+
+pkgname = t2-dsp
