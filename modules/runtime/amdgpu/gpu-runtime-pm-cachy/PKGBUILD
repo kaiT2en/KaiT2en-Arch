@@ -12,8 +12,8 @@ _hash=$(curl -fsSL "https://cdn.kernel.org/pub/linux/kernel/v${_major}.x/sha256s
 [[ -n ${_hash:?Cannot find Hashes for kernel ${_kver}.} ]]
 
 pkgname=kait2en-gpu-runtime-pm-cachy
-pkgver=7.3.9_1_cachyos.r47.18ad2b0
-pkgrel=2
+pkgver=7.3.9_1_cachyos.r48.a58fe9f
+pkgrel=1
 pkgdesc="Patched AMDGPU module with Apple GMUX runtime Power Management. built for cachy kernel (linux-cachyos) - (Supported; MacBook Pro 15,1/16,1/16,4 - iMac20,1/20,2)"
 arch=('x86_64')
 url="https://github.com/kaiT2en/KaiT2en-Fedora"

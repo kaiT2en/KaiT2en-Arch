@@ -1,0 +1,22 @@
+pkgbase = kait2en-i915-runtime-pm-t2
+	pkgdesc = Patched i915 module with Apple eDP PSR support and GMUX brightness restore. built for T2 kernel (linux-t2)
+	pkgver = 7.3.9_arch1_Watanare_T2_1_t2.r3.277b8d2
+	pkgrel = 1
+	url = https://github.com/kaiT2en/KaiT2en-Fedora
+	arch = x86_64
+	groups = kait2en-runtime-patches
+	groups = kait2en-igpu-patch
+	license = GPL-2.0-only
+	makedepends = git
+	makedepends = linux-t2-headers
+	makedepends = curl
+	depends = t2gmux
+	depends = linux-t2=7.3.9.arch1-1
+	optdepends = kernel-modules-hook: Keeps your system fully functional after a kernel upgrade
+	provides = i915-pm-patch
+	source = git+https://github.com/kaiT2en/KaiT2en-Fedora.git
+	source = https://cdn.kernel.org/pub/linux/kernel/v7.x/linux-7.3.9.tar.xz
+	sha256sums = SKIP
+	sha256sums = 0b4e36affa68dcfe85fee4575e1760060fbf5d47b1794d63f9509c1a5dcc34ae
+
+pkgname = kait2en-i915-runtime-pm-t2

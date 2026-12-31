@@ -12,8 +12,8 @@ _hash=$(curl -fsSL "https://cdn.kernel.org/pub/linux/kernel/v${_major}.x/sha256s
 [[ -n ${_hash:?Cannot find Hashes for kernel ${_kver}.} ]]
 
 pkgname=kait2en-i915-runtime-pm-cachy
-pkgver=7.4.0_6_cachyos.r3.277b8d2
-pkgrel=2
+pkgver=7.3.9_1_cachyos.r3.277b8d2
+pkgrel=1
 pkgdesc="Patched i915 module with Apple eDP PSR support and GMUX brightness restore. built for cachy kernel (linux-cachyos)"
 arch=('x86_64')
 url="https://github.com/kaiT2en/KaiT2en-Fedora"

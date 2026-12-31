@@ -1,0 +1,21 @@
+pkgbase = kait2en-wireless-runtime-pm-cachy
+	pkgdesc = Patched Broadcom wireless modules with Apple coexistence fixes. built for cachy kernel (linux-cachyos)
+	pkgver = 7.3.9_1_cachyos.r34.d98f6cc
+	pkgrel = 2
+	url = https://github.com/kaiT2en/KaiT2en-Fedora
+	arch = x86_64
+	groups = kait2en-runtime-patches
+	groups = kait2en-wireless-patch
+	license = GPL-2.0-only
+	makedepends = git
+	makedepends = linux-cachyos-headers=7.3.9-1
+	makedepends = curl
+	depends = linux-cachyos=7.3.9-1
+	optdepends = kernel-modules-hook: Keeps your system fully functional after a kernel upgrade
+	provides = wireless-pm-patch
+	source = git+https://github.com/kaiT2en/KaiT2en-Fedora.git
+	source = https://cdn.kernel.org/pub/linux/kernel/v7.x/linux-7.3.9.tar.xz
+	sha256sums = SKIP
+	sha256sums = 0b4e36affa68dcfe85fee4575e1760060fbf5d47b1794d63f9509c1a5dcc34ae
+
+pkgname = kait2en-wireless-runtime-pm-cachy

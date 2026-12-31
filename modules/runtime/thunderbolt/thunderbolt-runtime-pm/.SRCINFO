@@ -1,0 +1,22 @@
+pkgbase = kait2en-thunderbolt-runtime-pm
+	pkgdesc = Patched thunderbolt module with Titan Ridge & Ice Lake RTD3. built for arch kernel (linux)
+	pkgver = 7.3.11_arch1_2.r4.4b29a99
+	pkgrel = 1
+	url = https://github.com/kaiT2en/KaiT2en-Fedora
+	arch = x86_64
+	groups = kait2en-runtime-patches
+	groups = kait2en-thunderbolt-patch
+	license = GPL-2.0-only
+	makedepends = git
+	makedepends = linux-headers
+	makedepends = curl
+	depends = linux=7.3.11.arch1-2
+	optdepends = kernel-modules-hook: Keeps your system fully functional after a kernel upgrade
+	provides = thunderbolt-pm-patch
+	conflicts = t2thunderbolt-dkms
+	source = git+https://github.com/kaiT2en/KaiT2en-Fedora.git
+	source = https://cdn.kernel.org/pub/linux/kernel/v7.x/linux-7.3.11.tar.xz
+	sha256sums = SKIP
+	sha256sums = 8113b22d40f3b971283e134e5c666b3ad7f3874d9c1e9bbc0356ca3ff6cfc65e
+
+pkgname = kait2en-thunderbolt-runtime-pm
