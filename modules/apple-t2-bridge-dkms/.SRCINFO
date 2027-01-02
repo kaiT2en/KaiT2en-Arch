@@ -1,6 +1,6 @@
 pkgbase = apple-t2-bridge-dkms
 	pkgdesc = Apple T2 bridge stack (bridge core, USB VHCI, audio, AVE, Sidecar)
-	pkgver = 0.1.r10.7d25ff0
+	pkgver = 0.1.r11.29ccfa3
 	pkgrel = 1
 	url = https://github.com/kaiT2en/KaiT2en-Fedora
 	arch = x86_64
